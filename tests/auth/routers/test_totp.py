@@ -21,6 +21,7 @@ def test_totp(
     assert response.json() == {
         "enabled": False,
         "verified": False,
+        "num_recovery_codes": 0,
     }
 
 

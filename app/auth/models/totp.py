@@ -11,9 +11,10 @@ from app.config import settings
 class Totp(SQLModel, table=True):
     __tablename__ = "auth_totp"
 
+    id: int | None = Field(default=None, primary_key=True)
     user_id: int = Field(
-        primary_key=True,
         foreign_key="auth_user.id",
+        ondelete="CASCADE",
         unique=True,
         index=True,
     )
@@ -51,21 +52,10 @@ class Totp(SQLModel, table=True):
         self.encrypted_secret_new = self._fernet().encrypt(secret.encode()).decode()
 
 
-class TotpRecoveryCode(SQLModel, table=True):
-    __tablenme__ = "auth_totprecoverycode"
-
-    id: int | None = Field(default=None, primary_key=True)
-    totp_user_id: int = Field(
-        foreign_key="auth_totp.user_id",
-        ondelete="CASCADE",
-        index=True,
-    )
-    code_hash: str = Field(sa_type=String(64))
-
-
 class TotpRead(SQLModel):
     enabled: bool
     verified: bool
+    num_recovery_codes: int
 
 
 class TotpCreateParams(SQLModel):

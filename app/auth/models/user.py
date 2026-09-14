@@ -1,7 +1,5 @@
-from datetime import date
-
 from pwdlib import PasswordHash
-from sqlalchemy import Date, String
+from sqlalchemy import String
 from sqlmodel import Field, SQLModel
 
 password_hash = PasswordHash.recommended()
@@ -20,10 +18,6 @@ class UserWrite(SQLModel):
     last_name: str = Field(
         default="",
         sa_type=String(100),
-    )
-    birthday: date | None = Field(
-        default=None,
-        sa_type=Date,
     )
 
 

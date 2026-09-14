@@ -4,16 +4,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
 from sqlmodel import Session, delete, select
 
-from app.auth.common import (
-    set_session_cookie,
-    sha256,
-)
+from app.auth.common import set_session_cookie
 from app.auth.dependencies.session import (
     get_login_session,
     get_login_session_completed,
     get_login_session_completed_responses,
     get_login_session_responses,
 )
+from app.auth.models.recoverycode import RecoveryCode
 from app.auth.models.session import (
     Session as AuthSession,
 )
@@ -21,17 +19,15 @@ from app.auth.models.session import (
     SessionLogin,
     SessionLoginSucceeded,
     SessionLoginTotp,
-    SessionLoginTotpRecovery,
+    SessionLoginTotpRecoveryCode,
     SessionLoginTOTPRequired,
 )
-from app.auth.models.totp import (
-    Totp,
-    TotpRecoveryCode,
-)
+from app.auth.models.totp import Totp
 from app.auth.models.user import (
     User,
     UserRead,
 )
+from app.common.crypto import sha256
 from app.common.http import create_http_exception_response
 from app.common.time import get_current_time
 from app.database import get_db
@@ -75,7 +71,7 @@ def login(
         raise credential_exception
 
     # Password authentication was successful, check for TOTP
-    totp = db.get(Totp, user.id)
+    totp = db.exec(select(Totp).where(Totp.user_id == user.id)).one_or_none()
     totp_required = totp is not None and totp.encrypted_secret
 
     # Create the login session
@@ -113,7 +109,7 @@ def login_totp(
     session: Annotated[AuthSession, Depends(get_login_session)],
     current_time: Annotated[datetime, Depends(get_current_time)],
 ) -> UserRead:
-    totp = db.get(Totp, session.user_id)
+    totp = db.exec(select(Totp).where(Totp.user_id == session.user_id)).one_or_none()
     if (
         totp is None
         or not totp.encrypted_secret
@@ -138,13 +134,14 @@ def login_totp(
 )
 def login_totp_recover(
     db: Annotated[Session, Depends(get_db)],
-    body: SessionLoginTotpRecovery,
+    body: SessionLoginTotpRecoveryCode,
     session: Annotated[AuthSession, Depends(get_login_session)],
 ) -> UserRead:
     recovery = db.exec(
-        select(TotpRecoveryCode)
-        .where(TotpRecoveryCode.totp_user_id == session.user_id)
-        .where(TotpRecoveryCode.code_hash == sha256(body.code)),
+        select(RecoveryCode)
+        .join(Totp, RecoveryCode.totp_id == Totp.id)
+        .where(Totp.user_id == session.user_id)
+        .where(RecoveryCode.code_hash == sha256(body.code)),
     ).one_or_none()
     if recovery is None:
         raise credential_exception

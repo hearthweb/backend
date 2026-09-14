@@ -42,7 +42,7 @@ class SessionLoginTotp(SQLModel):
     code: str
 
 
-class SessionLoginTotpRecovery(SQLModel):
+class SessionLoginTotpRecoveryCode(SQLModel):
     code: str
 
 

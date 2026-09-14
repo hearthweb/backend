@@ -2,10 +2,8 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from app.auth.models.totp import (
-    Totp,
-    TotpRecoveryCode,
-)
+from app.auth.models.recoverycode import RecoveryCode
+from app.auth.models.totp import Totp
 from app.auth.models.user import User
 
 from . import (
@@ -63,7 +61,7 @@ def test_sessions_login_totp_verified(
 
 def test_sessions_login_totp_recovery(
     client: TestClient,
-    totp_recovery: TotpRecoveryCode,
+    recovery_code: str,
 ):
     response = client.post(
         "/auth/sessions/login",
@@ -77,7 +75,7 @@ def test_sessions_login_totp_recovery(
     response = client.post(
         "/auth/sessions/login/totp/recovery",
         json={
-            "code": totp_recovery,
+            "code": recovery_code,
         },
     )
     assert response.status_code == status.HTTP_200_OK

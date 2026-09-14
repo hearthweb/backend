@@ -1,13 +1,8 @@
-import secrets
-
 import pytest
 from sqlmodel import Session
 
-from app.auth.common import sha256
-from app.auth.models.totp import (
-    Totp,
-    TotpRecoveryCode,
-)
+from app.auth.models.recoverycode import RecoveryCode
+from app.auth.models.totp import Totp
 from app.auth.models.user import User
 
 from . import TOTP_SECRET
@@ -37,17 +32,13 @@ def totp_verified_fixture(
     return totp
 
 
-@pytest.fixture(name="totp_recovery")
-def totp_recovery(
+@pytest.fixture(name="recovery_code")
+def recovery_code(
     db: Session,
     user: User,
     totp_verified: Totp,
 ) -> str:
-    code = secrets.token_hex(8)
-    recovery_code = TotpRecoveryCode(
-        totp_user_id=user.id,
-        code_hash=sha256(code),
-    )
+    recovery_code, code = RecoveryCode.generate(totp_verified.id)
     db.add(recovery_code)
     db.commit()
     return code
