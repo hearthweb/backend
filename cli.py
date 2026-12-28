@@ -1,4 +1,5 @@
 import typer
+from cryptography.fernet import Fernet
 
 from app import init
 from app.auth.models.user import User
@@ -29,6 +30,19 @@ def create_user(
         db.add(user)
         db.commit()
         typer.secho(f"Created user {email}!", fg=typer.colors.GREEN)
+
+
+@app.command(
+    help="Generate secrets for use in configuration",
+)
+def generate_secrets():
+    typer.echo(
+        "TOTP_ENCRYPTION_KEY: "
+        + typer.style(
+            Fernet.generate_key().decode(),
+            fg=typer.colors.GREEN,
+        ),
+    )
 
 
 @app.command(
