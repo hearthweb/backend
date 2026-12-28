@@ -46,7 +46,7 @@ class Totp(SQLModel, table=True):
         code: str,
         current_time: datetime,
     ) -> bool:
-        return cls._totp(encrypted_secret).verify(code, current_time)
+        return cls._totp(encrypted_secret).verify(code, for_time=current_time)
 
     def set_secret(self, secret: str) -> None:
         self.encrypted_secret_new = self._fernet().encrypt(secret.encode()).decode()
