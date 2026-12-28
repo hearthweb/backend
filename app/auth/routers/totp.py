@@ -85,7 +85,7 @@ def create(
     else:
         if not totp.verify_code(totp.encrypted_secret, body.code, current_time):
             raise credential_exception
-    secret = pyotp.random_hex()
+    secret = pyotp.random_base32()
     totp.set_secret(secret)
     db.add(totp)
     db.commit()
