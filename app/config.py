@@ -23,9 +23,6 @@ class Settings(BaseSettings):
     DB_PORT: int = 5432
     DB_NAME: str = "postgres"
 
-    # Key used for session management; cannot be empty in prod
-    SECRET_KEY: str = ""
-
     # Key used for encrypting TOTP secrets; cannot be empty in prod
     TOTP_ENCRYPTION_KEY: str = ""
 
@@ -42,15 +39,13 @@ class Settings(BaseSettings):
         match self.ENVIRONMENT:
             # Ensure that required values were provided
             case Environment.PROD:
-                if settings.SECRET_KEY == "":
-                    raise RuntimeError("SECRET_KEY must be set in production")
                 if settings.TOTP_ENCRYPTION_KEY == "":
                     raise RuntimeError("TOTP_ENCRYPTION_KEY must be set in production")
 
             # Use "dummy" values for dev and testing
             case Environment.DEV:
                 self.TOTP_ENCRYPTION_KEY = (
-                    "qXw72UW+v0wmFk9uPq5iMyK7TnGR/obqObKUqyWt8KM="
+                    "DEP5JI72_TW_tzHtKQ1EUMgYhE8svbgTCUhI_mY8QlU="
                 )
         return self
 
