@@ -1,18 +1,19 @@
+import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from app.auth.models.user import User
 from app.finance.models.account import Account, AccountRead
 from app.finance.models.line import Line
 from tests.utils import compare_sorted, dump
 
 from . import ACCOUNT_NAME
 
+pytestmark = pytest.mark.usefixtures("logged_in_user")
+
 
 def test_finance_accounts(
     client: TestClient,
-    logged_in_user: User,
     account: Account,
 ):
     response = client.get("/finance/accounts")
@@ -28,7 +29,6 @@ def test_finance_accounts(
 
 def test_finance_accounts_create(
     client: TestClient,
-    logged_in_user: User,
     session: Session,
 ):
     response = client.post(
@@ -44,7 +44,6 @@ def test_finance_accounts_create(
 
 def test_finance_accounts_by_id(
     client: TestClient,
-    logged_in_user: User,
     account: Account,
 ):
     response = client.get(f"/finance/accounts/{account.id}")
@@ -54,7 +53,6 @@ def test_finance_accounts_by_id(
 
 def test_finance_accounts_by_id_lines(
     client: TestClient,
-    logged_in_user: User,
     account: Account,
     line: Line,
 ):
@@ -71,7 +69,6 @@ def test_finance_accounts_by_id_lines(
 
 def test_finance_accounts_by_id_delete(
     client: TestClient,
-    logged_in_user: User,
     account: Account,
     session: Session,
 ):

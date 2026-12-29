@@ -1,5 +1,5 @@
 from collections.abc import Generator
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, StaticPool, create_engine
 
 from app.auth.models.user import User
+from app.auth.models.usersession import UserSession
 from app.common.time import get_current_time
 from app.common.upload import get_upload_path
 from app.database import get_session
@@ -65,15 +66,19 @@ def user_fixture(session: Session) -> User:
 
 @pytest.fixture(name="logged_in_user")
 def logged_in_user_fixture(
+    session: Session,
     client: TestClient,
     user: User,
 ) -> User:
-    response = client.post(
-        "/auth/sessions/login",
-        json={
-            "email": USER_EMAIL,
-            "password": USER_PASSWORD,
-        },
+    user_session = UserSession(
+        user_id=user.id,
+        expires=get_current_time() + timedelta(hours=1),
+        completed=True,
     )
-    assert response.status_code == status.HTTP_200_OK
+    session.add(user_session)
+    session.commit()
+    client.cookies.set(
+        "session_id",
+        user_session.id,
+    )
     return user

@@ -1,17 +1,18 @@
+import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from app.auth.models.user import User
 from app.registry.models.category import (
     Category,
     CategoryRead,
 )
 from tests.utils import compare_sorted, dump
 
+pytestmark = pytest.mark.usefixtures("logged_in_user")
+
 
 def test_registry_categories(
     client: TestClient,
-    logged_in_user: User,
     category: Category,
 ):
     response = client.get("/registry/categories")

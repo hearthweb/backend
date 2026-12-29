@@ -1,10 +1,10 @@
 from datetime import UTC, datetime
 
+import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
-from app.auth.models.user import User
 from app.finance.models.account import Account
 from app.finance.models.line import Line
 from app.finance.models.transaction import (
@@ -20,10 +20,11 @@ from . import (
     TRANSACTION_SUMMARY,
 )
 
+pytestmark = pytest.mark.usefixtures("logged_in_user")
+
 
 def test_finance_transactions(
     client: TestClient,
-    logged_in_user: User,
     transaction: Transaction,
 ):
     response = client.get("/finance/transactions")
@@ -39,7 +40,6 @@ def test_finance_transactions(
 
 def test_finance_transactions_create(
     client: TestClient,
-    logged_in_user: User,
     account: Account,
     session: Session,
 ):
@@ -67,11 +67,10 @@ def test_finance_transactions_create(
     assert lines[0].transaction_id == json["id"]
 
 
+@pytest.mark.usefixtures("line")
 def test_finance_transactions_by_id(
     client: TestClient,
-    logged_in_user: User,
     transaction: Transaction,
-    line: Line,
 ):
     response = client.get(f"/finance/transactions/{transaction.id}")
     assert response.status_code == status.HTTP_200_OK
@@ -80,7 +79,6 @@ def test_finance_transactions_by_id(
 
 def test_finance_transactions_by_id_delete(
     client: TestClient,
-    logged_in_user: User,
     transaction: Transaction,
     session: Session,
 ):

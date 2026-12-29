@@ -1,3 +1,4 @@
+import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlmodel import Session
@@ -35,9 +36,9 @@ def test_users_me(
     assert response.json() == dump(UserRead, logged_in_user)
 
 
+@pytest.mark.usefixtures("logged_in_user")
 def test_users_user_id(
     client: TestClient,
-    logged_in_user: User,
     user: User,
 ):
     response = client.get(f"/auth/users/{user.id}")
@@ -45,9 +46,9 @@ def test_users_user_id(
     assert response.json() == dump(UserRead, user)
 
 
+@pytest.mark.usefixtures("logged_in_user")
 def test_users_create(
     client: TestClient,
-    logged_in_user: User,
     session: Session,
 ):
     response = client.post(
@@ -62,9 +63,9 @@ def test_users_create(
     assert json == dump(UserRead, session.get(User, json["id"]))
 
 
+@pytest.mark.usefixtures("logged_in_user")
 def test_users_id_delete(
     client: TestClient,
-    logged_in_user: User,
     user: User,
     session: Session,
 ):

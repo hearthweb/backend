@@ -1,8 +1,8 @@
+import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from app.auth.models.user import User
 from app.registry.models.credential import (
     Credential,
     CredentialRead,
@@ -15,10 +15,11 @@ from . import (
     CREDENTIAL_USERNAME,
 )
 
+pytestmark = pytest.mark.usefixtures("logged_in_user")
+
 
 def test_registry_credentials(
     client: TestClient,
-    logged_in_user: User,
     credential: Credential,
 ):
     response = client.get("/registry/credentials")
@@ -34,7 +35,6 @@ def test_registry_credentials(
 
 def test_registry_credentials_create(
     client: TestClient,
-    logged_in_user: User,
     session: Session,
 ):
     response = client.post(
@@ -52,7 +52,6 @@ def test_registry_credentials_create(
 
 def test_registry_credentials_by_id_delete(
     client: TestClient,
-    logged_in_user: User,
     credential: Credential,
     session: Session,
 ):

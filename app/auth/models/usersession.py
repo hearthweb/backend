@@ -25,7 +25,7 @@ class UserSession(SQLModel, table=True):
         index=True,
     )
     user: User = Relationship()
-    user_agent: str
+    user_agent: str = ""
     completed: bool = Field(default=False)
     expires: datetime = Field(sa_type=TZDateTime)
 

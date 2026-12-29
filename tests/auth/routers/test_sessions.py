@@ -2,9 +2,6 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from app.auth.models.totp import Totp
-from app.auth.models.user import User
-
 from . import (
     TOTP_CODE,
     USER_EMAIL,
@@ -12,9 +9,9 @@ from . import (
 )
 
 
+@pytest.mark.usefixtures("totp")
 def test_sessions_login_totp(
     client: TestClient,
-    totp: Totp,
 ):
     response = client.post(
         "/auth/sessions/login",
@@ -27,6 +24,7 @@ def test_sessions_login_totp(
     assert response.json().get("status", "success")
 
 
+@pytest.mark.usefixtures("totp_verified")
 @pytest.mark.parametrize(
     "code, status_code",
     [
@@ -36,7 +34,6 @@ def test_sessions_login_totp(
 )
 def test_sessions_login_totp_verified(
     client: TestClient,
-    totp_verified: Totp,
     code: str,
     status_code: int,
 ):
@@ -80,9 +77,9 @@ def test_sessions_login_totp_recovery(
     assert response.status_code == status.HTTP_200_OK
 
 
+@pytest.mark.usefixtures("logged_in_user")
 def test_sessions_logout(
     client: TestClient,
-    logged_in_user: User,
 ):
     response = client.post("/auth/sessions/logout")
     assert response.status_code == status.HTTP_204_NO_CONTENT

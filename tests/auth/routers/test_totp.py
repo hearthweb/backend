@@ -2,19 +2,17 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from app.auth.models.totp import Totp
-from app.auth.models.user import User
-
 from . import (
     TOTP_CODE,
     USER_PASSWORD,
 )
 
+pytestmark = pytest.mark.usefixtures("logged_in_user")
 
+
+@pytest.mark.usefixtures("totp")
 def test_totp(
     client: TestClient,
-    logged_in_user: User,
-    totp: Totp,
 ):
     response = client.get("/auth/totp")
     assert response.status_code == status.HTTP_200_OK
@@ -34,7 +32,6 @@ def test_totp(
 )
 def test_totp_create(
     client: TestClient,
-    logged_in_user: User,
     password: str,
     status_code: int,
 ):
@@ -47,6 +44,7 @@ def test_totp_create(
     assert response.status_code == status_code
 
 
+@pytest.mark.usefixtures("totp_verified")
 @pytest.mark.parametrize(
     "code, status_code",
     [
@@ -56,8 +54,6 @@ def test_totp_create(
 )
 def test_totp_create_existing(
     client: TestClient,
-    logged_in_user: User,
-    totp_verified: Totp,
     code: str,
     status_code: int,
 ):
@@ -70,6 +66,7 @@ def test_totp_create_existing(
     assert response.status_code == status_code
 
 
+@pytest.mark.usefixtures("totp")
 @pytest.mark.parametrize(
     "code, status_code",
     [
@@ -79,8 +76,6 @@ def test_totp_create_existing(
 )
 def test_totp_verify(
     client: TestClient,
-    logged_in_user: User,
-    totp: Totp,
     code: str,
     status_code: int,
 ):
@@ -93,6 +88,7 @@ def test_totp_verify(
     assert response.status_code == status_code
 
 
+@pytest.mark.usefixtures("totp_verified")
 @pytest.mark.parametrize(
     "code, status_code",
     [
@@ -102,8 +98,6 @@ def test_totp_verify(
 )
 def test_totp_delete(
     client: TestClient,
-    logged_in_user: User,
-    totp_verified: Totp,
     code: str,
     status_code: int,
 ):
