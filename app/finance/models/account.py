@@ -8,7 +8,10 @@ from app.common.database import Currency
 class AccountWrite(SQLModel):
     name: str = Field(max_length=100)
     description: str = ""
-    balance: Decimal = Field(default=Decimal(0), sa_type=Currency())
+    balance: Decimal = Field(
+        default=Decimal(0),
+        sa_type=Currency(),
+    )
     active: bool = Field(default=True)
 
 

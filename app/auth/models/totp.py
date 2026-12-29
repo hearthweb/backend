@@ -10,7 +10,10 @@ from app.config import settings
 class Totp(SQLModel, table=True):
     __tablename__: str = "auth_totp"
 
-    id: int = Field(default=None, primary_key=True)
+    id: int = Field(
+        default=None,
+        primary_key=True,
+    )
     user_id: int = Field(
         foreign_key="auth_user.id",
         ondelete="CASCADE",

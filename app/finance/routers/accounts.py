@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
@@ -36,8 +37,8 @@ router = APIRouter(
 )
 def accounts(
     session: Annotated[Session, Depends(get_session)],
-) -> list[AccountRead]:
-    return [AccountRead.model_validate(a) for a in session.exec(select(Account))]
+) -> Sequence[AccountRead]:
+    return session.exec(select(Account)).all()
 
 
 @router.post(
@@ -81,11 +82,8 @@ def accounts_by_id(
 def accounts_by_id_lines(
     id: int,
     session: Annotated[Session, Depends(get_session)],
-) -> list[LineRead]:
-    return [
-        LineRead.model_validate(l)
-        for l in session.exec(select(Line).where(Line.account_id == id))
-    ]
+) -> Sequence[LineRead]:
+    return session.exec(select(Line).where(Line.account_id == id)).all()
 
 
 @router.delete(

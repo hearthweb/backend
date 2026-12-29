@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
@@ -37,10 +38,8 @@ router = APIRouter(
 )
 def transactions(
     session: Annotated[Session, Depends(get_session)],
-) -> list[TransactionRead]:
-    return [
-        TransactionRead.model_validate(t) for t in session.exec(select(Transaction))
-    ]
+) -> Sequence[TransactionRead]:
+    return session.exec(select(Transaction)).all()
 
 
 @router.post(

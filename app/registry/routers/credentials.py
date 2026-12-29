@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
@@ -32,8 +33,8 @@ router = APIRouter(
 )
 def credentials(
     session: Annotated[Session, Depends(get_session)],
-) -> list[CredentialRead]:
-    return [CredentialRead.model_validate(c) for c in session.exec(select(Credential))]
+) -> Sequence[CredentialRead]:
+    return session.exec(select(Credential)).all()
 
 
 @router.post(

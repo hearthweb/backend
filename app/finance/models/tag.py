@@ -2,12 +2,21 @@ from sqlmodel import Field, Session, SQLModel, select
 
 
 class TagWrite(SQLModel):
-    name: str = Field(max_length=40, index=True)
-    color: str = Field(default="000000", max_length=6)
+    name: str = Field(
+        max_length=40,
+        index=True,
+    )
+    color: str = Field(
+        default="000000",
+        max_length=6,
+    )
 
 
 class TagRead(TagWrite):
-    id: int | None = Field(default=None, primary_key=True)
+    id: int = Field(
+        default=None,
+        primary_key=True,
+    )
 
 
 class Tag(TagRead, table=True):

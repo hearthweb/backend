@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -24,5 +25,5 @@ router = APIRouter(
 )
 def categories(
     session: Annotated[Session, Depends(get_session)],
-) -> list[Category]:
-    return [Category.model_validate(c) for c in session.exec(select(Category))]
+) -> Sequence[Category]:
+    return session.exec(select(Category)).all()

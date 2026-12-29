@@ -25,7 +25,10 @@ class LineCreate(LineBase):
 
 
 class LineRead(LineWrite):
-    id: int | None = Field(default=None, primary_key=True)
+    id: int = Field(
+        default=None,
+        primary_key=True,
+    )
 
 
 class Line(LineRead, table=True):

@@ -15,7 +15,10 @@ class TransactionWrite(SQLModel):
     date: datetime = Field(sa_type=TZDateTime())
     summary: str = Field(max_length=200)
     description: str = ""
-    amount: Decimal = Field(default=Decimal(0), sa_type=Currency())
+    amount: Decimal = Field(
+        default=Decimal(0),
+        sa_type=Currency(),
+    )
 
 
 class TransactionCreate(SQLModel):
