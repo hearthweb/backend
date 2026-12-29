@@ -4,25 +4,25 @@ from fastapi import APIRouter, Depends, status
 from sqlmodel import Session, select
 
 from app.auth.dependencies.session import (
-    get_login_session_completed,
-    get_login_session_completed_responses,
+    get_user_session_completed,
+    get_user_session_completed_responses,
 )
-from app.auth.models.session import Session as AuthSession
 from app.auth.models.user import (
     User,
     UserCreate,
     UserRead,
 )
-from app.common.db import (
+from app.auth.models.usersession import UserSession
+from app.common.database import (
     get_or_404,
     get_or_404_responses,
 )
-from app.database import get_db
+from app.database import get_session
 
 router = APIRouter(
     prefix="/users",
-    dependencies=[Depends(get_login_session_completed)],
-    responses={**get_login_session_completed_responses},
+    dependencies=[Depends(get_user_session_completed)],
+    responses={**get_user_session_completed_responses},
 )
 
 
@@ -32,9 +32,9 @@ router = APIRouter(
     operation_id="authUsers",
 )
 def users(
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> list[UserRead]:
-    return db.exec(select(User))
+    return [UserRead.model_validate(u) for u in session.exec(select(User))]
 
 
 @router.get(
@@ -43,9 +43,9 @@ def users(
     operation_id="authUsersMe",
 )
 def users_me(
-    session: Annotated[AuthSession, Depends(get_login_session_completed)],
+    user_session: Annotated[UserSession, Depends(get_user_session_completed)],
 ) -> UserRead:
-    return UserRead.model_validate(session.user)
+    return UserRead.model_validate(user_session.user)
 
 
 @router.get(
@@ -56,10 +56,10 @@ def users_me(
 )
 def users_by_id(
     user_id: int,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> UserRead:
     return UserRead.model_validate(
-        get_or_404(db.get(User, user_id)),
+        get_or_404(session.get(User, user_id)),
     )
 
 
@@ -70,12 +70,12 @@ def users_by_id(
 )
 def users_create(
     body: UserCreate,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> UserRead:
     user = User.model_validate(body)
     user.set_password(body.password)
-    db.add(user)
-    db.commit()
+    session.add(user)
+    session.commit()
     return UserRead.model_validate(user)
 
 
@@ -88,12 +88,12 @@ def users_create(
 )
 def users_by_id_delete(
     user_id: int,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> None:
     user = get_or_404(
-        db.exec(
+        session.exec(
             select(User).where(User.id == user_id).with_for_update(),
         ).one_or_none(),
     )
-    db.delete(user)
-    db.commit()
+    session.delete(user)
+    session.commit()

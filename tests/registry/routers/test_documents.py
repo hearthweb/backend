@@ -41,7 +41,7 @@ def test_registry_documents_create(
     logged_in_user: User,
     category: Category,
     tmp_path: str,
-    db: Session,
+    session: Session,
 ):
     response = client.post(
         "/registry/documents",
@@ -59,7 +59,7 @@ def test_registry_documents_create(
     )
     assert response.status_code == status.HTTP_200_OK
     json = response.json()
-    document = db.get(Document, json["id"])
+    document = session.get(Document, json["id"])
     assert json == dump(DocumentPublic, document)
     with open(Path(tmp_path) / document.relative_path, "r") as f:
         assert f.read() == DOCUMENT_CONTENT
@@ -82,8 +82,8 @@ def test_registry_documents_by_id_delete(
     client: TestClient,
     logged_in_user: User,
     document: Document,
-    db: Session,
+    session: Session,
 ):
     response = client.delete(f"/registry/documents/{document.id}")
     assert response.status_code == status.HTTP_204_NO_CONTENT
-    assert db.get(Document, document.id) is None
+    assert session.get(Document, document.id) is None

@@ -17,30 +17,30 @@ from . import (
 
 @pytest.fixture(name="account")
 def account(
-    db: Session,
+    session: Session,
 ) -> Account:
     account = Account(name=ACCOUNT_NAME)
-    db.add(account)
-    db.commit()
+    session.add(account)
+    session.commit()
     return account
 
 
 @pytest.fixture(name="transaction")
 def transaction(
-    db: Session,
+    session: Session,
 ) -> Transaction:
     transaction = Transaction(
         date=datetime.now(tz=UTC),
         summary=TRANSACTION_SUMMARY,
     )
-    db.add(transaction)
-    db.commit()
+    session.add(transaction)
+    session.commit()
     return transaction
 
 
 @pytest.fixture(name="line")
 def line(
-    db: Session,
+    session: Session,
     account: Account,
     transaction: Transaction,
 ):
@@ -50,6 +50,6 @@ def line(
         amount=LINE_AMOUNT,
         transaction_id=transaction.id,
     )
-    db.add(line)
-    db.commit()
+    session.add(line)
+    session.commit()
     return line

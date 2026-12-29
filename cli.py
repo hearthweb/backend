@@ -3,7 +3,7 @@ from cryptography.fernet import Fernet
 
 from app import init
 from app.auth.models.user import User
-from app.database import db_context, init_db
+from app.database import init_db, session_scope
 
 app = typer.Typer()
 
@@ -24,11 +24,11 @@ def create_user(
         confirmation_prompt=True,
     ),
 ):
-    with db_context() as db:
+    with session_scope() as session:
         user = User(email=email)
         user.set_password(password)
-        db.add(user)
-        db.commit()
+        session.add(user)
+        session.commit()
         typer.secho(f"Created user {email}!", fg=typer.colors.GREEN)
 
 

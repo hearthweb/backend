@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from sqlalchemy import event
 from sqlalchemy.orm.attributes import get_history
-from sqlmodel import Session, update
+from sqlmodel import Session, col, update
 
 from .account import Account
 from .line import Line
@@ -70,14 +70,14 @@ def _update_accounts_when_lines_change(session: Session, *args, **kwargs) -> Non
         if delta != Decimal(0):
             session.exec(
                 update(Account)
-                .where(Account.id == id)
+                .where(col(Account.id) == id)
                 .values(balance=Account.balance + delta)
             )
     for id, delta in transaction_deltas.items():
         if delta != Decimal(0):
             session.exec(
                 update(Transaction)
-                .where(Transaction.id == id)
+                .where(col(Transaction.id) == id)
                 .values(amount=Transaction.amount + delta)
             )
 

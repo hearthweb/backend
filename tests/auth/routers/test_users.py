@@ -48,7 +48,7 @@ def test_users_user_id(
 def test_users_create(
     client: TestClient,
     logged_in_user: User,
-    db: Session,
+    session: Session,
 ):
     response = client.post(
         "/auth/users",
@@ -59,15 +59,15 @@ def test_users_create(
     )
     assert response.status_code == status.HTTP_200_OK
     json = response.json()
-    assert json == dump(UserRead, db.get(User, json["id"]))
+    assert json == dump(UserRead, session.get(User, json["id"]))
 
 
 def test_users_id_delete(
     client: TestClient,
     logged_in_user: User,
     user: User,
-    db: Session,
+    session: Session,
 ):
     response = client.delete(f"/auth/users/{user.id}")
     assert response.status_code == status.HTTP_204_NO_CONTENT
-    assert db.get(User, user.id) is None
+    assert session.get(User, user.id) is None

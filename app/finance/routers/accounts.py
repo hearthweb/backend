@@ -4,14 +4,14 @@ from fastapi import APIRouter, Depends, status
 from sqlmodel import Session, select
 
 from app.auth.dependencies.session import (
-    get_login_session_completed,
-    get_login_session_completed_responses,
+    get_user_session_completed,
+    get_user_session_completed_responses,
 )
-from app.common.db import (
+from app.common.database import (
     get_or_404,
     get_or_404_responses,
 )
-from app.database import get_db
+from app.database import get_session
 from app.finance.models.account import (
     Account,
     AccountRead,
@@ -24,8 +24,8 @@ from app.finance.models.line import (
 
 router = APIRouter(
     prefix="/accounts",
-    dependencies=[Depends(get_login_session_completed)],
-    responses={**get_login_session_completed_responses},
+    dependencies=[Depends(get_user_session_completed)],
+    responses={**get_user_session_completed_responses},
 )
 
 
@@ -35,9 +35,9 @@ router = APIRouter(
     operation_id="financeAccounts",
 )
 def accounts(
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> list[AccountRead]:
-    return db.exec(select(Account))
+    return [AccountRead.model_validate(a) for a in session.exec(select(Account))]
 
 
 @router.post(
@@ -47,12 +47,12 @@ def accounts(
 )
 def accounts_create(
     body: AccountWrite,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> AccountRead:
     account = Account.model_validate(body)
-    db.add(account)
-    db.commit()
-    db.refresh(account)
+    session.add(account)
+    session.commit()
+    session.refresh(account)
     return account
 
 
@@ -64,10 +64,10 @@ def accounts_create(
 )
 def accounts_by_id(
     id: int,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> AccountRead:
     return get_or_404(
-        db.exec(
+        session.exec(
             select(Account).where(Account.id == id),
         ).one_or_none(),
     )
@@ -80,9 +80,12 @@ def accounts_by_id(
 )
 def accounts_by_id_lines(
     id: int,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> list[LineRead]:
-    return db.exec(select(Line).where(Line.account_id == id))
+    return [
+        LineRead.model_validate(l)
+        for l in session.exec(select(Line).where(Line.account_id == id))
+    ]
 
 
 @router.delete(
@@ -94,12 +97,12 @@ def accounts_by_id_lines(
 )
 def accounts_by_id_delete(
     id: int,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> None:
     account = get_or_404(
-        db.exec(
+        session.exec(
             select(Account).where(Account.id == id),
         ).one_or_none(),
     )
-    db.delete(account)
-    db.commit()
+    session.delete(account)
+    session.commit()

@@ -5,9 +5,9 @@ from fastapi import Cookie, Depends, HTTPException, Response, status
 from sqlmodel import Session, func, select
 
 from app.auth.common import set_session_cookie
-from app.auth.models.session import Session as AuthSession
+from app.auth.models.usersession import UserSession
 from app.common.http import create_http_exception_response
-from app.database import get_db
+from app.database import get_session
 
 credential_exception = HTTPException(
     status_code=status.HTTP_401_UNAUTHORIZED,
@@ -19,50 +19,50 @@ credential_exception_responses = {
 }
 
 
-def get_login_session(
-    db: Annotated[Session, Depends(get_db)],
+def get_user_session(
+    session: Annotated[Session, Depends(get_session)],
     session_id: Annotated[str | None, Cookie()] = None,
-) -> AuthSession:
+) -> UserSession:
     """
     Verify that a login session was provided BUT do not confirm if login was
     completed; this is useful only for the /login/otp* routes
     """
-    session = db.exec(
-        select(AuthSession)
-        .where(AuthSession.id == session_id)
-        .where(AuthSession.expires > func.now())
+    user_session = session.exec(
+        select(UserSession)
+        .where(UserSession.id == session_id)
+        .where(UserSession.expires > func.now())
         .with_for_update(),
     ).one_or_none()
-    if session is None:
+    if user_session is None:
         raise credential_exception
-    return session
+    return user_session
 
 
-get_login_session_responses = {
+get_user_session_responses = {
     **credential_exception_responses,
 }
 
 
-def get_login_session_completed(
-    db: Annotated[Session, Depends(get_db)],
+def get_user_session_completed(
     response: Response,
-    session: Annotated[AuthSession, Depends(get_login_session)],
-) -> AuthSession:
+    session: Annotated[Session, Depends(get_session)],
+    user_session: Annotated[UserSession, Depends(get_user_session)],
+) -> UserSession:
     """
     Verify that a login session was provided AND that it was completed; also
     refresh the expiry time if it is going to occur soon
     """
-    if not session.completed:
+    if not user_session.completed:
         raise credential_exception
     now = datetime.now(UTC)
-    if session.expires < now + timedelta(minutes=30):
-        session.expires = now + timedelta(hours=1)
-        db.add(session)
-        db.commit()
-        set_session_cookie(response, session)
-    return session
+    if user_session.expires < now + timedelta(minutes=30):
+        user_session.expires = now + timedelta(hours=1)
+        session.add(session)
+        session.commit()
+        set_session_cookie(response, user_session)
+    return user_session
 
 
-get_login_session_completed_responses = {
-    **get_login_session_responses,
+get_user_session_completed_responses = {
+    **get_user_session_responses,
 }

@@ -1,17 +1,17 @@
 from decimal import Decimal
 
-from sqlalchemy import String, event
+from sqlalchemy import event
 from sqlalchemy.orm.mapper import Mapper
 from sqlmodel import Field, Relationship, SQLModel
 
-from app.common.db import Currency
+from app.common.database import Currency
 from app.finance.models.account import Account, AccountRead
 from app.finance.models.tag import Tag, TagRead
 from app.finance.models.taglinelink import TagLineLink
 
 
 class LineBase(SQLModel):
-    summary: str = Field(sa_type=String(200))
+    summary: str = Field(max_length=200)
     account_id: int = Field(foreign_key="finance_account.id")
     amount: Decimal = Field(Decimal(0), sa_type=Currency())
 
@@ -29,7 +29,7 @@ class LineRead(LineWrite):
 
 
 class Line(LineRead, table=True):
-    __tablename__ = "finance_line"
+    __tablename__: str = "finance_line"
 
     account: Account = Relationship()
     tags: list[Tag] = Relationship(link_model=TagLineLink)
@@ -47,6 +47,6 @@ def _set_active_history(mapper: Mapper[Line], cls: type[Line]):
     amount, and transaction_id need to be preserved.
     """
 
-    cls.account_id.impl.active_history = True
-    cls.amount.impl.active_history = True
-    cls.transaction_id.impl.active_history = True
+    mapper.attrs["account_id"].class_attribute.impl.active_history = True
+    mapper.attrs["amount"].class_attribute.impl.active_history = True
+    mapper.attrs["transaction_id"].class_attribute.impl.active_history = True

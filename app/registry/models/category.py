@@ -1,14 +1,16 @@
-from sqlalchemy import String
 from sqlmodel import Field, SQLModel
 
 
 class CategoryWrite(SQLModel):
-    name: str = Field(sa_type=String(100))
+    name: str = Field(max_length=100)
 
 
 class CategoryRead(CategoryWrite):
-    id: int | None = Field(default=None, primary_key=True)
+    id: int = Field(
+        default=None,
+        primary_key=True,
+    )
 
 
 class Category(CategoryRead, table=True):
-    __tablename__ = "registry_category"
+    __tablename__: str = "registry_category"

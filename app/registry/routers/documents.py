@@ -7,10 +7,10 @@ from sqlalchemy.orm import selectinload
 from sqlmodel import Session, select
 
 from app.auth.dependencies.session import (
-    get_login_session_completed,
-    get_login_session_completed_responses,
+    get_user_session_completed,
+    get_user_session_completed_responses,
 )
-from app.common.db import (
+from app.common.database import (
     get_or_404,
     get_or_404_responses,
 )
@@ -18,7 +18,7 @@ from app.common.upload import (
     get_upload_path,
     upload_file,
 )
-from app.database import get_db
+from app.database import get_session
 from app.registry.models.document import (
     Document,
     DocumentPublic,
@@ -26,8 +26,8 @@ from app.registry.models.document import (
 
 router = APIRouter(
     prefix="/documents",
-    dependencies=[Depends(get_login_session_completed)],
-    responses={**get_login_session_completed_responses},
+    dependencies=[Depends(get_user_session_completed)],
+    responses={**get_user_session_completed_responses},
 )
 
 
@@ -37,11 +37,12 @@ router = APIRouter(
     operation_id="registryDocuments",
 )
 def documents(
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> list[DocumentPublic]:
-    return db.exec(
-        select(Document).options(selectinload(Document.category)),
-    )
+    return [
+        DocumentPublic.model_validate(d)
+        for d in session.exec(select(Document).options(selectinload(Document.category)))
+    ]
 
 
 @router.post(
@@ -53,7 +54,7 @@ def documents_create(
     file: Annotated[UploadFile, File()],
     name: Annotated[str, Form()],
     category_id: Annotated[int, Form()],
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
     upload_path: Annotated[Path, Depends(get_upload_path)],
 ) -> DocumentPublic:
     document = Document.model_validate(
@@ -65,12 +66,12 @@ def documents_create(
             "filetype": file.content_type,
         },
     )
-    db.add(document)
-    db.flush()
-    upload_file(file, upload_path / document.relative_path)
-    db.commit()
-    db.refresh(document)
-    return document
+    session.add(document)
+    session.flush()
+    upload_file(file, str(upload_path / document.relative_path))
+    session.commit()
+    session.refresh(document)
+    return DocumentPublic.model_validate(document)
 
 
 @router.get(
@@ -82,12 +83,12 @@ def documents_create(
 )
 def documents_by_id_download(
     id: int,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
     upload_path: Annotated[Path, Depends(get_upload_path)],
     response: Response,
 ) -> None:
     document = get_or_404(
-        db.exec(
+        session.exec(
             select(Document).where(Document.id == id),
         ).one_or_none(),
     )
@@ -109,14 +110,14 @@ def documents_by_id_download(
 )
 def documents_by_id_delete(
     id: int,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
     upload_path: Annotated[Path, Depends(get_upload_path)],
 ) -> None:
     document = get_or_404(
-        db.exec(
+        session.exec(
             select(Document).where(Document.id == id).with_for_update(),
         ).one_or_none(),
     )
     os.unlink(upload_path / document.relative_path)
-    db.delete(document)
-    db.commit()
+    session.delete(document)
+    session.commit()

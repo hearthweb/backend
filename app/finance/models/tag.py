@@ -1,10 +1,9 @@
-from sqlalchemy import String
 from sqlmodel import Field, Session, SQLModel, select
 
 
 class TagWrite(SQLModel):
-    name: str = Field(sa_type=String(40), index=True)
-    color: str = Field(default="000000", sa_type=String(6))
+    name: str = Field(max_length=40, index=True)
+    color: str = Field(default="000000", max_length=6)
 
 
 class TagRead(TagWrite):
@@ -12,15 +11,15 @@ class TagRead(TagWrite):
 
 
 class Tag(TagRead, table=True):
-    __tablename__ = "finance_tag"
+    __tablename__: str = "finance_tag"
 
     @staticmethod
-    def get_or_create(db: Session, name: str) -> Tag:
-        tag = db.exec(
+    def get_or_create(session: Session, name: str) -> Tag:
+        tag = session.exec(
             select(Tag).where(Tag.name == name),
         ).first()
         if tag is None:
             tag = Tag(name=name)
-            db.add(Tag)
-            db.flush()
+            session.add(Tag)
+            session.flush()
         return tag

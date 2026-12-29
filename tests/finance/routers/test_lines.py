@@ -18,7 +18,7 @@ from . import (
 def test_finance_line_create(
     account: Account,
     transaction: Transaction,
-    db: Session,
+    session: Session,
 ):
     line = Line(
         summary=LINE_SUMMARY,
@@ -26,9 +26,9 @@ def test_finance_line_create(
         amount=LINE_AMOUNT,
         transaction_id=transaction.id,
     )
-    db.add(line)
-    db.commit()
-    db.refresh(account)
+    session.add(line)
+    session.commit()
+    session.refresh(account)
     assert account.balance == LINE_AMOUNT
     assert transaction.amount == LINE_AMOUNT
 
@@ -37,11 +37,11 @@ def test_finance_line_delete(
     account: Account,
     transaction: Transaction,
     line: Line,
-    db: Session,
+    session: Session,
 ):
-    db.delete(line)
-    db.commit()
-    db.refresh(account)
+    session.delete(line)
+    session.commit()
+    session.refresh(account)
     assert account.balance == Decimal(0)
     assert transaction.amount == Decimal(0)
 
@@ -49,14 +49,14 @@ def test_finance_line_delete(
 def test_finance_line_change_account_id(
     account: Account,
     line: Line,
-    db: Session,
+    session: Session,
 ):
     account2 = Account(name=ACCOUNT_NAME)
-    db.add(account2)
-    db.commit()
+    session.add(account2)
+    session.commit()
     line.account_id = account2.id
-    db.add(line)
-    db.commit()
+    session.add(line)
+    session.commit()
     assert account.balance == Decimal(0)
     assert account2.balance == LINE_AMOUNT
 
@@ -65,12 +65,12 @@ def test_finance_line_change_amount(
     account: Account,
     transaction: Transaction,
     line: Line,
-    db: Session,
+    session: Session,
 ):
     new_amount = LINE_AMOUNT + Decimal(25)
     line.amount = new_amount
-    db.add(line)
-    db.commit()
+    session.add(line)
+    session.commit()
     assert account.balance == new_amount
     assert transaction.amount == new_amount
 
@@ -78,16 +78,16 @@ def test_finance_line_change_amount(
 def test_finance_line_change_transaction_id(
     transaction: Transaction,
     line: Line,
-    db: Session,
+    session: Session,
 ):
     transaction2 = Transaction(
         date=datetime.now(tz=UTC),
         summary=TRANSACTION_SUMMARY,
     )
-    db.add(transaction2)
-    db.commit()
+    session.add(transaction2)
+    session.commit()
     line.transaction_id = transaction2.id
-    db.add(line)
-    db.commit()
+    session.add(line)
+    session.commit()
     assert transaction.amount == Decimal(0)
     assert transaction2.amount == LINE_AMOUNT

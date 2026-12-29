@@ -10,7 +10,7 @@ from sqlmodel import Session, SQLModel, StaticPool, create_engine
 from app.auth.models.user import User
 from app.common.time import get_current_time
 from app.common.upload import get_upload_path
-from app.database import get_db
+from app.database import get_session
 from app.main import app
 
 from . import (
@@ -19,8 +19,8 @@ from . import (
 )
 
 
-@pytest.fixture(name="db")
-def db_fixture() -> Generator[Session]:
+@pytest.fixture(name="session")
+def session_fixture() -> Generator[Session]:
     engine = create_engine(
         "sqlite://",
         connect_args={"check_same_thread": False},
@@ -33,21 +33,21 @@ def db_fixture() -> Generator[Session]:
 
 @pytest.fixture(name="client", autouse=True)
 def client_fixture(
-    db: Session,
+    session: Session,
     tmp_path: str,
 ) -> Generator[TestClient]:
 
     def override_get_current_time() -> datetime:
         return datetime(2000, 1, 1, tzinfo=UTC)
 
-    def override_get_db() -> Generator[Session]:
-        yield db
+    def override_get_session() -> Generator[Session]:
+        yield session
 
     def override_get_upload_path() -> Path:
         return Path(tmp_path)
 
     app.dependency_overrides[get_current_time] = override_get_current_time
-    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_session] = override_get_session
     app.dependency_overrides[get_upload_path] = override_get_upload_path
     with TestClient(app) as client:
         yield client
@@ -55,11 +55,11 @@ def client_fixture(
 
 
 @pytest.fixture(name="user")
-def user_fixture(db: Session) -> User:
+def user_fixture(session: Session) -> User:
     user = User(email=USER_EMAIL)
     user.set_password(USER_PASSWORD)
-    db.add(user)
-    db.commit()
+    session.add(user)
+    session.commit()
     return user
 
 

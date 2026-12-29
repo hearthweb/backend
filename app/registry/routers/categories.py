@@ -4,16 +4,16 @@ from fastapi import APIRouter, Depends
 from sqlmodel import Session, select
 
 from app.auth.dependencies.session import (
-    get_login_session_completed,
-    get_login_session_completed_responses,
+    get_user_session_completed,
+    get_user_session_completed_responses,
 )
-from app.database import get_db
+from app.database import get_session
 from app.registry.models.category import Category
 
 router = APIRouter(
     prefix="/categories",
-    dependencies=[Depends(get_login_session_completed)],
-    responses={**get_login_session_completed_responses},
+    dependencies=[Depends(get_user_session_completed)],
+    responses={**get_user_session_completed_responses},
 )
 
 
@@ -23,6 +23,6 @@ router = APIRouter(
     operation_id="registryCategories",
 )
 def categories(
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> list[Category]:
-    return db.exec(select(Category))
+    return [Category.model_validate(c) for c in session.exec(select(Category))]

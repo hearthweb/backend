@@ -41,7 +41,7 @@ def test_finance_transactions_create(
     client: TestClient,
     logged_in_user: User,
     account: Account,
-    db: Session,
+    session: Session,
 ):
     response = client.post(
         "/finance/transactions",
@@ -61,8 +61,8 @@ def test_finance_transactions_create(
     )
     assert response.status_code == status.HTTP_200_OK
     json = response.json()
-    assert json == dump(TransactionRead, db.get(Transaction, json["id"]))
-    lines: list[Line] = db.exec(select(Line)).all()
+    assert json == dump(TransactionRead, session.get(Transaction, json["id"]))
+    lines: list[Line] = [Line.model_validate(l) for l in session.exec(select(Line))]
     assert len(lines) == 1
     assert lines[0].transaction_id == json["id"]
 
@@ -82,8 +82,8 @@ def test_finance_transactions_by_id_delete(
     client: TestClient,
     logged_in_user: User,
     transaction: Transaction,
-    db: Session,
+    session: Session,
 ):
     response = client.delete(f"/finance/transactions/{transaction.id}")
     assert response.status_code == status.HTTP_204_NO_CONTENT
-    assert db.get(Account, transaction.id) is None
+    assert session.get(Account, transaction.id) is None

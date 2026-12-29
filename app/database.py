@@ -1,7 +1,7 @@
 from collections.abc import Generator
+from contextlib import contextmanager
 
-from sqlmodel import Session as DBSession
-from sqlmodel import SQLModel, create_engine
+from sqlmodel import Session, SQLModel, create_engine
 
 from app.auth.models import *
 from app.config import Environment, settings
@@ -19,12 +19,21 @@ engine = create_engine(
 )
 
 
-def db_context() -> DBSession:
-    return DBSession(engine)
+@contextmanager
+def session_scope() -> Generator[Session]:
+    session = Session(engine)
+    try:
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
 
 
-def get_db() -> Generator[DBSession]:
-    with db_context() as session:
+def get_session() -> Generator[Session]:
+    with session_scope() as session:
         yield session
 
 

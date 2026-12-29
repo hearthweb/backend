@@ -1,17 +1,16 @@
 from datetime import datetime
 
-import pyotp
 from cryptography.fernet import Fernet
-from sqlalchemy import String
+from pyotp.totp import TOTP
 from sqlmodel import Field, SQLModel
 
 from app.config import settings
 
 
 class Totp(SQLModel, table=True):
-    __tablename__ = "auth_totp"
+    __tablename__: str = "auth_totp"
 
-    id: int | None = Field(default=None, primary_key=True)
+    id: int = Field(default=None, primary_key=True)
     user_id: int = Field(
         foreign_key="auth_user.id",
         ondelete="CASCADE",
@@ -20,15 +19,15 @@ class Totp(SQLModel, table=True):
     )
     encrypted_secret: str = Field(
         default="",
-        sa_type=String(140),
+        max_length=140,
     )
     encrypted_secret_new: str = Field(
         default="",
-        sa_type=String(140),
+        max_length=140,
     )
     last_code: str = Field(
         default="",
-        sa_type=String(6),
+        max_length=6,
     )
 
     @staticmethod
@@ -36,8 +35,8 @@ class Totp(SQLModel, table=True):
         return Fernet(settings.TOTP_ENCRYPTION_KEY.encode())
 
     @classmethod
-    def _totp(cls, encrypted_secret: str) -> pyotp.TOTP:
-        return pyotp.TOTP(cls._fernet().decrypt(encrypted_secret).decode())
+    def _totp(cls, encrypted_secret: str) -> TOTP:
+        return TOTP(cls._fernet().decrypt(encrypted_secret).decode())
 
     @classmethod
     def verify_code(

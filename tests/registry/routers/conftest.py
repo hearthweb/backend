@@ -21,29 +21,29 @@ from . import (
 
 @pytest.fixture(name="category")
 def category(
-    db: Session,
+    session: Session,
 ):
     category = Category(name=CATEGORY_NAME)
-    db.add(category)
-    db.commit()
+    session.add(category)
+    session.commit()
     return category
 
 
 @pytest.fixture(name="credential")
-def credential(db: Session):
+def credential(session: Session):
     credential = Credential(
         service=CREDENTIAL_SERVICE,
         username_or_email=CREDENTIAL_USERNAME,
         password=CREDENTIAL_PASSWORD,
     )
-    db.add(credential)
-    db.commit()
+    session.add(credential)
+    session.commit()
     return credential
 
 
 @pytest.fixture(name="document")
 def document(
-    db: Session,
+    session: Session,
     category: Category,
     tmp_path: str,
 ):
@@ -54,11 +54,11 @@ def document(
         filesize=len(DOCUMENT_CONTENT),
         filetype=DOCUMENT_FILETYPE,
     )
-    db.add(document)
-    db.flush()
+    session.add(document)
+    session.flush()
     p = Path(tmp_path) / document.relative_path
     p.parent.mkdir(parents=True, exist_ok=True)
     with open(p, "w") as f:
         f.write(DOCUMENT_CONTENT)
-    db.commit()
+    session.commit()
     return document

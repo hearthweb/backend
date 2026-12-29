@@ -4,14 +4,14 @@ from fastapi import APIRouter, Depends, status
 from sqlmodel import Session, select
 
 from app.auth.dependencies.session import (
-    get_login_session_completed,
-    get_login_session_completed_responses,
+    get_user_session_completed,
+    get_user_session_completed_responses,
 )
-from app.common.db import (
+from app.common.database import (
     get_or_404,
     get_or_404_responses,
 )
-from app.database import get_db
+from app.database import get_session
 from app.registry.models.credential import (
     Credential,
     CredentialRead,
@@ -20,8 +20,8 @@ from app.registry.models.credential import (
 
 router = APIRouter(
     prefix="/credentials",
-    dependencies=[Depends(get_login_session_completed)],
-    responses={**get_login_session_completed_responses},
+    dependencies=[Depends(get_user_session_completed)],
+    responses={**get_user_session_completed_responses},
 )
 
 
@@ -31,9 +31,9 @@ router = APIRouter(
     operation_id="registryCredentials",
 )
 def credentials(
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> list[CredentialRead]:
-    return db.exec(select(Credential))
+    return [CredentialRead.model_validate(c) for c in session.exec(select(Credential))]
 
 
 @router.post(
@@ -43,12 +43,12 @@ def credentials(
 )
 def credentials_create(
     body: CredentialWrite,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> CredentialRead:
     credential = Credential.model_validate(body)
-    db.add(credential)
-    db.commit()
-    db.refresh(credential)
+    session.add(credential)
+    session.commit()
+    session.refresh(credential)
     return credential
 
 
@@ -61,12 +61,12 @@ def credentials_create(
 )
 def credentials_by_id_delete(
     id: int,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> None:
     credential = get_or_404(
-        db.exec(
+        session.exec(
             select(Credential).where(Credential.id == id).with_for_update(),
         ).one_or_none(),
     )
-    db.delete(credential)
-    db.commit()
+    session.delete(credential)
+    session.commit()

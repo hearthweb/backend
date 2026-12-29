@@ -2,7 +2,6 @@ import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 
-from app.auth.models.recoverycode import RecoveryCode
 from app.auth.models.totp import Totp
 from app.auth.models.user import User
 

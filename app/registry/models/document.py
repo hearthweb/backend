@@ -1,15 +1,15 @@
 from datetime import datetime
 from pathlib import Path
 
-from sqlalchemy import BigInteger, String
+from sqlalchemy import BigInteger
 from sqlmodel import Field, Relationship, SQLModel, func
 
-from app.common.db import TZDateTime
+from app.common.database import TZDateTime
 from app.registry.models.category import Category, CategoryRead
 
 
 class DocumentWrite(SQLModel):
-    name: str = Field(sa_type=String(255))
+    name: str = Field(max_length=255)
     category_id: int = Field(
         foreign_key="registry_category.id",
         index=True,
@@ -17,7 +17,10 @@ class DocumentWrite(SQLModel):
 
 
 class DocumentRead(DocumentWrite):
-    id: int | None = Field(default=None, primary_key=True)
+    id: int = Field(
+        default=None,
+        primary_key=True,
+    )
     date: datetime = Field(
         default=None,
         sa_type=TZDateTime(),
@@ -26,13 +29,13 @@ class DocumentRead(DocumentWrite):
         },
     )
 
-    filename: str = Field(sa_type=String(255))
+    filename: str = Field(max_length=255)
     filesize: int = Field(sa_type=BigInteger())
-    filetype: str = Field(sa_type=String(100))
+    filetype: str = Field(max_length=100)
 
 
 class Document(DocumentRead, table=True):
-    __tablename__ = "registry_document"
+    __tablename__: str = "registry_document"
 
     category: Category = Relationship()
 

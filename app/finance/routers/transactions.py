@@ -5,14 +5,14 @@ from sqlalchemy.orm import selectinload
 from sqlmodel import Session, select
 
 from app.auth.dependencies.session import (
-    get_login_session_completed,
-    get_login_session_completed_responses,
+    get_user_session_completed,
+    get_user_session_completed_responses,
 )
-from app.common.db import (
+from app.common.database import (
     get_or_404,
     get_or_404_responses,
 )
-from app.database import get_db
+from app.database import get_session
 from app.finance.models.line import Line
 from app.finance.models.tag import Tag
 from app.finance.models.transaction import (
@@ -24,8 +24,8 @@ from app.finance.models.transaction import (
 
 router = APIRouter(
     prefix="/transactions",
-    dependencies=[Depends(get_login_session_completed)],
-    responses={**get_login_session_completed_responses},
+    dependencies=[Depends(get_user_session_completed)],
+    responses={**get_user_session_completed_responses},
 )
 
 
@@ -35,9 +35,11 @@ router = APIRouter(
     operation_id="financeTransactions",
 )
 def transactions(
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> list[TransactionRead]:
-    return db.exec(select(Transaction))
+    return [
+        TransactionRead.model_validate(t) for t in session.exec(select(Transaction))
+    ]
 
 
 @router.post(
@@ -47,22 +49,22 @@ def transactions(
 )
 def transactions_create(
     body: TransactionCreate,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> TransactionRead:
     transaction = Transaction.model_validate(body.transaction)
-    db.add(transaction)
-    db.flush()
+    session.add(transaction)
+    session.flush()
     for l in body.lines:
         line = Line.model_validate(
             l,
             update={
-                "tags": [Tag.get_or_create(tag) for tag in l.tags],
+                "tags": [Tag.get_or_create(session, tag) for tag in l.tags],
                 "transaction_id": transaction.id,
             },
         )
-        db.add(line)
-    db.commit()
-    db.refresh(transaction)
+        session.add(line)
+    session.commit()
+    session.refresh(transaction)
     return transaction
 
 
@@ -74,17 +76,21 @@ def transactions_create(
 )
 def transactions_by_id(
     id: int,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> TransactionPublic:
-    return get_or_404(
-        db.exec(
-            select(Transaction)
-            .where(Transaction.id == id)
-            .options(
-                selectinload(Transaction.lines).selectinload(Line.account),
-                selectinload(Transaction.lines).selectinload(Line.tags),
-            ),
-        ).one_or_none(),
+    return TransactionPublic.model_validate(
+        get_or_404(
+            session.exec(
+                select(Transaction)
+                .where(Transaction.id == id)
+                .options(
+                    selectinload(Transaction.lines).options(
+                        selectinload(Line.account),
+                        selectinload(Line.tags),
+                    ),
+                ),
+            ).one_or_none(),
+        ),
     )
 
 
@@ -97,12 +103,12 @@ def transactions_by_id(
 )
 def transactions_by_id_delete(
     id: int,
-    db: Annotated[Session, Depends(get_db)],
+    session: Annotated[Session, Depends(get_session)],
 ) -> None:
     transaction = get_or_404(
-        db.exec(
+        session.exec(
             select(Transaction).where(Transaction.id == id).with_for_update(),
         ).one_or_none(),
     )
-    db.delete(transaction)
-    db.commit()
+    session.delete(transaction)
+    session.commit()

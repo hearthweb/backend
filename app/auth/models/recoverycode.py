@@ -1,21 +1,23 @@
 import secrets
 
-from sqlalchemy import String
 from sqlmodel import Field, SQLModel
 
 from app.common.crypto import sha256
 
 
 class RecoveryCode(SQLModel, table=True):
-    __tablename__ = "auth_recoverycode"
+    __tablename__: str = "auth_recoverycode"
 
-    id: int | None = Field(default=None, primary_key=True)
+    id: int = Field(
+        default=None,
+        primary_key=True,
+    )
     totp_id: int = Field(
         foreign_key="auth_totp.id",
         ondelete="CASCADE",
         index=True,
     )
-    code_hash: str = Field(sa_type=String(64))
+    code_hash: str = Field(max_length=64)
 
     @classmethod
     def generate(cls, totp_id: int) -> tuple[RecoveryCode, str]:

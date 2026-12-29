@@ -35,7 +35,7 @@ def test_registry_credentials(
 def test_registry_credentials_create(
     client: TestClient,
     logged_in_user: User,
-    db: Session,
+    session: Session,
 ):
     response = client.post(
         "/registry/credentials",
@@ -47,15 +47,15 @@ def test_registry_credentials_create(
     )
     assert response.status_code == status.HTTP_200_OK
     json = response.json()
-    assert json == dump(CredentialRead, db.get(Credential, json["id"]))
+    assert json == dump(CredentialRead, session.get(Credential, json["id"]))
 
 
 def test_registry_credentials_by_id_delete(
     client: TestClient,
     logged_in_user: User,
     credential: Credential,
-    db: Session,
+    session: Session,
 ):
     response = client.delete(f"/registry/credentials/{credential.id}")
     assert response.status_code == status.HTTP_204_NO_CONTENT
-    assert db.get(Credential, credential.id) is None
+    assert session.get(Credential, credential.id) is None

@@ -8,18 +8,15 @@ from app.auth.models.user import (
     User,
     UserRead,
 )
-from app.common.db import TZDateTime
+from app.common.database import TZDateTime
 
 
-def generate_id() -> str:
-    return secrets.token_hex(32)
-
-
-class Session(SQLModel, table=True):
-    __tablename__ = "auth_session"
+class UserSession(SQLModel, table=True):
+    __tablename__: str = "auth_user_session"
 
     id: str = Field(
-        default_factory=generate_id,
+        default_factory=lambda: secrets.token_hex(32),
+        max_length=64,
         primary_key=True,
     )
     user_id: int = Field(
@@ -30,25 +27,25 @@ class Session(SQLModel, table=True):
     user: User = Relationship()
     user_agent: str
     completed: bool = Field(default=False)
-    expires: datetime = Field(sa_type=TZDateTime())
+    expires: datetime = Field(sa_type=TZDateTime)
 
 
-class SessionLogin(SQLModel):
+class UserSessionLogin(SQLModel):
     email: str
     password: str
 
 
-class SessionLoginTotp(SQLModel):
+class UserSessionLoginTotp(SQLModel):
     code: str
 
 
-class SessionLoginTotpRecoveryCode(SQLModel):
+class UserSessionLoginTotpRecoveryCode(SQLModel):
     code: str
 
 
-class SessionLoginSucceeded(UserRead):
+class UserSessionLoginSucceeded(UserRead):
     status: Literal["success"] = "success"
 
 
-class SessionLoginTOTPRequired(SQLModel):
+class UserSessionLoginTOTPRequired(SQLModel):
     status: Literal["totp_required"] = "totp_required"

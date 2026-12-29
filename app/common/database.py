@@ -28,7 +28,7 @@ class TZDateTime(TypeDecorator):
         self,
         value: datetime | None,
         dialect: Dialect,
-    ) -> datetime:
+    ) -> datetime | None:
         if value is not None and dialect.name == "sqlite":
             return value.replace(tzinfo=UTC)
         return value

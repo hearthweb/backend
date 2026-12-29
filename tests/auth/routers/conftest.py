@@ -10,35 +10,35 @@ from . import TOTP_SECRET
 
 @pytest.fixture(name="totp")
 def totp_fixture(
-    db: Session,
+    session: Session,
     user: User,
 ) -> Totp:
     totp = Totp(user_id=user.id)
     totp.set_secret(TOTP_SECRET)
-    db.add(totp)
-    db.commit()
+    session.add(totp)
+    session.commit()
     return totp
 
 
 @pytest.fixture(name="totp_verified")
 def totp_verified_fixture(
-    db: Session,
+    session: Session,
     totp: Totp,
 ) -> Totp:
     totp.encrypted_secret = totp.encrypted_secret_new
     totp.encrypted_secret_new = ""
-    db.add(totp)
-    db.commit()
+    session.add(totp)
+    session.commit()
     return totp
 
 
 @pytest.fixture(name="recovery_code")
 def recovery_code(
-    db: Session,
+    session: Session,
     user: User,
     totp_verified: Totp,
 ) -> str:
     recovery_code, code = RecoveryCode.generate(totp_verified.id)
-    db.add(recovery_code)
-    db.commit()
+    session.add(recovery_code)
+    session.commit()
     return code

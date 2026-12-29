@@ -1,5 +1,4 @@
 from pwdlib import PasswordHash
-from sqlalchemy import String
 from sqlmodel import Field, SQLModel
 
 password_hash = PasswordHash.recommended()
@@ -7,17 +6,17 @@ password_hash = PasswordHash.recommended()
 
 class UserWrite(SQLModel):
     email: str = Field(
-        sa_type=String(255),
+        max_length=255,
         unique=True,
         index=True,
     )
     first_name: str = Field(
         default="",
-        sa_type=String(100),
+        max_length=100,
     )
     last_name: str = Field(
         default="",
-        sa_type=String(100),
+        max_length=100,
     )
 
 
@@ -26,15 +25,18 @@ class UserCreate(UserWrite):
 
 
 class UserRead(UserWrite):
-    id: int | None = Field(default=None, primary_key=True)
+    id: int = Field(
+        default=None,
+        primary_key=True,
+    )
 
 
 class User(UserRead, table=True):
-    __tablename__ = "auth_user"
+    __tablename__: str = "auth_user"
 
     hashed_password: str = Field(
         default="",
-        sa_type=String(255),
+        max_length=255,
     )
 
     def set_password(self, password: str) -> None:
