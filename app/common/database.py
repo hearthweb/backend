@@ -1,8 +1,10 @@
 from datetime import UTC, datetime
+from typing import cast
 
 from fastapi import HTTPException, status
 from sqlalchemy import Numeric
 from sqlalchemy.engine import Dialect
+from sqlalchemy.orm import InstrumentedAttribute
 from sqlalchemy.types import TypeDecorator
 from sqlmodel import DateTime
 
@@ -49,3 +51,10 @@ def get_or_404[T](obj: T | None) -> T:
             detail="Object not found",
         )
     return obj
+
+
+def rel[T](attr: T) -> InstrumentedAttribute[T]:
+    """
+    Implicitly cast a column's native type to something selectinload can use
+    """
+    return cast(InstrumentedAttribute[T], attr)

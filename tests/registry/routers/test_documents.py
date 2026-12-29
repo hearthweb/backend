@@ -47,7 +47,7 @@ def test_registry_documents_create(
         "/registry/documents",
         data={
             "name": DOCUMENT_NAME,
-            "category_id": category.id,
+            "category_id": str(category.id),
         },
         files={
             "file": (
@@ -60,6 +60,7 @@ def test_registry_documents_create(
     assert response.status_code == status.HTTP_200_OK
     json = response.json()
     document = session.get(Document, json["id"])
+    assert document
     assert json == dump(DocumentPublic, document)
     with open(Path(tmp_path) / document.relative_path, "r") as f:
         assert f.read() == DOCUMENT_CONTENT

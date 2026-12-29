@@ -13,6 +13,7 @@ from app.auth.dependencies.session import (
 from app.common.database import (
     get_or_404,
     get_or_404_responses,
+    rel,
 )
 from app.common.upload import (
     get_upload_path,
@@ -41,7 +42,11 @@ def documents(
 ) -> list[DocumentPublic]:
     return [
         DocumentPublic.model_validate(d)
-        for d in session.exec(select(Document).options(selectinload(Document.category)))
+        for d in session.exec(
+            select(Document).options(
+                selectinload(rel(Document.category)),
+            ),
+        )
     ]
 
 

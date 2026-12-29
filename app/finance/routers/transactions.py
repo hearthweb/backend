@@ -11,6 +11,7 @@ from app.auth.dependencies.session import (
 from app.common.database import (
     get_or_404,
     get_or_404_responses,
+    rel,
 )
 from app.database import get_session
 from app.finance.models.line import Line
@@ -84,9 +85,9 @@ def transactions_by_id(
                 select(Transaction)
                 .where(Transaction.id == id)
                 .options(
-                    selectinload(Transaction.lines).options(
-                        selectinload(Line.account),
-                        selectinload(Line.tags),
+                    selectinload(rel(Transaction.lines)).options(
+                        selectinload(rel(Line.account)),
+                        selectinload(rel(Line.tags)),
                     ),
                 ),
             ).one_or_none(),
