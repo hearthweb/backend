@@ -35,7 +35,6 @@ def totp_verified_fixture(
 @pytest.fixture(name="recovery_code")
 def recovery_code(
     session: Session,
-    user: User,
     totp_verified: Totp,
 ) -> str:
     recovery_code, code = RecoveryCode.generate(totp_verified.id)
