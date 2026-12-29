@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
@@ -33,8 +34,8 @@ router = APIRouter(
 )
 def users(
     session: Annotated[Session, Depends(get_session)],
-) -> list[UserRead]:
-    return [UserRead.model_validate(u) for u in session.exec(select(User))]
+) -> Sequence[UserRead]:
+    return session.exec(select(User)).all()
 
 
 @router.get(
