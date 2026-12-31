@@ -20,7 +20,7 @@ class TagRead(TagWrite):
 
 
 class Tag(TagRead, table=True):
-    __tablename__: str = "finance_tag"
+    __tablename__ = "finance_tag"  # pyright: ignore[reportAssignmentType]
 
     @staticmethod
     def get_or_create(session: Session, name: str) -> Tag:

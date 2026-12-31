@@ -12,7 +12,7 @@ from app.common.database import TZDateTime
 
 
 class UserSession(SQLModel, table=True):
-    __tablename__: str = "auth_user_session"
+    __tablename__ = "auth_user_session"  # pyright: ignore[reportAssignmentType]
 
     id: str = Field(
         default_factory=lambda: secrets.token_hex(32),

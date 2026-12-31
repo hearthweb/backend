@@ -34,7 +34,7 @@ class TransactionRead(TransactionWrite):
 
 
 class Transaction(TransactionRead, table=True):
-    __tablename__: str = "finance_transaction"
+    __tablename__ = "finance_transaction"  # pyright: ignore[reportAssignmentType]
 
     lines: list[Line] = Relationship()
 

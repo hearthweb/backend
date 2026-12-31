@@ -8,7 +8,7 @@ from app.config import settings
 
 
 class Totp(SQLModel, table=True):
-    __tablename__: str = "auth_totp"
+    __tablename__ = "auth_totp"  # pyright: ignore[reportAssignmentType]
 
     id: int = Field(
         default=None,

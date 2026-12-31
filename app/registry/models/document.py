@@ -35,7 +35,7 @@ class DocumentRead(DocumentWrite):
 
 
 class Document(DocumentRead, table=True):
-    __tablename__: str = "registry_document"
+    __tablename__ = "registry_document"  # pyright: ignore[reportAssignmentType]
 
     category: Category = Relationship()
 

@@ -32,7 +32,7 @@ class UserRead(UserWrite):
 
 
 class User(UserRead, table=True):
-    __tablename__: str = "auth_user"
+    __tablename__ = "auth_user"  # pyright: ignore[reportAssignmentType]
 
     hashed_password: str = Field(
         default="",

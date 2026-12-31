@@ -32,7 +32,7 @@ class LineRead(LineWrite):
 
 
 class Line(LineRead, table=True):
-    __tablename__: str = "finance_line"
+    __tablename__ = "finance_line"  # pyright: ignore[reportAssignmentType]
 
     account: Account = Relationship()
     tags: list[Tag] = Relationship(link_model=TagLineLink)

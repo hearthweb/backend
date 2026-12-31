@@ -6,7 +6,7 @@ from app.common.crypto import sha256
 
 
 class RecoveryCode(SQLModel, table=True):
-    __tablename__: str = "auth_recoverycode"
+    __tablename__ = "auth_recoverycode"  # pyright: ignore[reportAssignmentType]
 
     id: int = Field(
         default=None,

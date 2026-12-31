@@ -21,4 +21,4 @@ class CredentialRead(CredentialWrite):
 
 
 class Credential(CredentialRead, table=True):
-    __tablename__: str = "registry_credential"
+    __tablename__ = "registry_credential"  # pyright: ignore[reportAssignmentType]

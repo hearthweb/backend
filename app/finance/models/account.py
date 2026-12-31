@@ -23,4 +23,4 @@ class AccountRead(AccountWrite):
 
 
 class Account(AccountRead, table=True):
-    __tablename__: str = "finance_account"
+    __tablename__ = "finance_account"  # pyright: ignore[reportAssignmentType]

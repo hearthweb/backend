@@ -13,4 +13,4 @@ class CategoryRead(CategoryWrite):
 
 
 class Category(CategoryRead, table=True):
-    __tablename__: str = "registry_category"
+    __tablename__ = "registry_category"  # pyright: ignore[reportAssignmentType]
